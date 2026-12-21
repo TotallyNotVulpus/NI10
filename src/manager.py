@@ -22,6 +22,15 @@ class Manager:
     """
     Manager class responsible for loading data and providing methods
     to manage apartments, tenants, transfers, bills, and apartment events.
+
+    Attributes:
+        parameters (Parameters): Data file paths and configured limits.
+        apartments (dict): Apartments indexed by their keys.
+        tenants (dict): Tenants indexed by their identifiers.
+        transfers (list[Transfer]): Loaded tenant transfers.
+        bills (list[Bill]): Loaded apartment bills.
+        tenants_blacklist (list[TenantBlacklistEntry]): Blacklist entries.
+        apartment_events (list[ApartmentEvent]): Apartment events loaded on demand.
     """
 
     def __init__(self, parameters: Parameters):
@@ -79,7 +88,19 @@ class Manager:
     def get_apartment_costs(
         self, apartment_key: str, year: int = None, month: int = None
     ) -> float | None:
-        """Calculate the total costs for a given apartment, optionally filtered by year/month."""
+        """Calculate total costs for an apartment, optionally filtered by year/month.
+
+        Args:
+            apartment_key (str): Key of the apartment to calculate costs for.
+            year (int, optional): Include only bills from this year.
+            month (int, optional): Include only bills from this month.
+
+        Returns:
+            float | None: Total costs, or None if the apartment does not exist.
+
+        Raises:
+            ValueError: If month is outside the range 1-12.
+        """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
@@ -193,7 +214,14 @@ class Manager:
         return total_deposits - total_due
 
     def get_annual_balance(self, year: int) -> float:
-        """Calculate the annual balance for a given year based on transfers and bills."""
+        """Calculate the annual balance from transfers and bills.
+
+        Args:
+            year (int): Year for which to calculate the balance.
+
+        Returns:
+            float: Total transfer income minus bill costs for the year.
+        """
         total_income = sum(
             transfer.amount_pln
             for transfer in self.transfers
